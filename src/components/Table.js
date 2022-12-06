@@ -1,12 +1,9 @@
-import React, { useEffect, useContext, useState } from 'react';
+import React, { useEffect, useContext } from 'react';
 import AppContext from '../context/AppContext';
+import Filters from './Filters';
 
 function Table() {
-  const { planets, planetsApi } = useContext(AppContext);
-  const [search, setSearch] = useState('');
-
-  const filteredByName = planets.filter((planet) => planet.name.toLowerCase()
-    .includes(search.toLowerCase()));
+  const { planetsApi, filteredByName } = useContext(AppContext);
 
   useEffect(() => {
     planetsApi();
@@ -14,19 +11,7 @@ function Table() {
 
   return (
     <>
-      <header>
-        <label htmlFor="name-filter">
-          <input
-            data-testid="name-filter"
-            type="text"
-            name="name-filter"
-            placeholder="Buscar"
-            value={ search }
-            onChange={ (e) => setSearch(e.target.value) }
-          />
-        </label>
-      </header>
-
+      <Filters />
       <table>
         <thead>
           <tr>

@@ -4,6 +4,10 @@ import AppContext from './AppContext';
 
 function AppProvider({ children }) {
   const [planets, setplanets] = useState([]);
+  const [search, setSearch] = useState('');
+  const [column, setColumn] = useState('population');
+  const [comparison, setComparison] = useState('maior que');
+  const [filterValue, setFilterValue] = useState(0);
 
   const planetsApi = async () => {
     const api = await fetch('https://swapi.dev/api/planets');
@@ -15,10 +19,22 @@ function AppProvider({ children }) {
     setplanets(results);
   };
 
+  const filteredByName = planets.filter((planet) => planet.name.toLowerCase()
+    .includes(search.toLowerCase()));
+
   const values = {
     planets,
     planetsApi,
     setplanets,
+    search,
+    setSearch,
+    filteredByName,
+    column,
+    setColumn,
+    comparison,
+    setComparison,
+    filterValue,
+    setFilterValue,
   };
 
   return (
