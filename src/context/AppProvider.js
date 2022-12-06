@@ -18,6 +18,7 @@ function AppProvider({ children }) {
   const values = {
     planets,
     planetsApi,
+    setplanets,
   };
 
   return (
