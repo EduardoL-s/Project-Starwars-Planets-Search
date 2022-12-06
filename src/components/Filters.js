@@ -3,7 +3,8 @@ import AppContext from '../context/AppContext';
 
 function Filters() {
   const { search, setSearch, column, setColumn, comparison,
-    setComparison, filterValue, setFilterValue } = useContext(AppContext);
+    setComparison, filterValue, setFilterValue, filtersOp } = useContext(AppContext);
+
   return (
     <form>
       <label htmlFor="name-filter">
@@ -59,6 +60,7 @@ function Filters() {
         data-testid="button-filter"
         name="button-filter"
         type="button"
+        onClick={ filtersOp }
       >
         Filtrar
       </button>

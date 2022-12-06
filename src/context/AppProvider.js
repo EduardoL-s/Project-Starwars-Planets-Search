@@ -19,6 +19,26 @@ function AppProvider({ children }) {
     setplanets(results);
   };
 
+  const filtersOp = () => {
+    switch (comparison) {
+    case 'maior que':
+      setplanets(planets.filter((planet) => Number(planet[column])
+      > Number(filterValue)));
+      break;
+    case 'menor que':
+      setplanets(planets.filter((planet) => Number(planet[column])
+      < Number(filterValue)));
+      break;
+    case 'igual a':
+      setplanets(planets.filter((planet) => Number(planet[column])
+      === Number(filterValue)));
+      break;
+    default:
+      console.log(comparison);
+      break;
+    }
+  };
+
   const filteredByName = planets.filter((planet) => planet.name.toLowerCase()
     .includes(search.toLowerCase()));
 
@@ -35,6 +55,7 @@ function AppProvider({ children }) {
     setComparison,
     filterValue,
     setFilterValue,
+    filtersOp,
   };
 
   return (
