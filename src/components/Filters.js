@@ -2,8 +2,8 @@ import { useContext } from 'react';
 import AppContext from '../context/AppContext';
 
 function Filters() {
-  const { search, setSearch, column, setColumn, comparison,
-    setComparison, filterValue, setFilterValue, filtersOp } = useContext(AppContext);
+  const { search, setSearch, column, setColumn, comparison, setComparison,
+    filterValue, setFilterValue, filtersOp, newColumn } = useContext(AppContext);
 
   return (
     <form>
@@ -26,11 +26,9 @@ function Filters() {
         value={ column }
         onChange={ (e) => setColumn(e.target.value) }
       >
-        <option value="population">population</option>
-        <option value="orbital_period">orbital_period</option>
-        <option value="diameter">diameter</option>
-        <option value="rotation_period">rotation_period</option>
-        <option value="surface_water">surface_water</option>
+        { newColumn.map((coluna) => (
+          <option key={ coluna } value={ coluna }>{ coluna }</option>
+        ))}
       </select>
 
       <select

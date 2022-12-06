@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import AppContext from './AppContext';
 
 function AppProvider({ children }) {
   const [planets, setplanets] = useState([]);
   const [search, setSearch] = useState('');
-  const [column, setColumn] = useState('population');
+  const [newColumn, setNewColumn] = useState(['population', 'orbital_period',
+    'diameter', 'rotation_period', 'surface_water']);
+  const [column, setColumn] = useState(newColumn[0]);
   const [comparison, setComparison] = useState('maior que');
   const [filterValue, setFilterValue] = useState(0);
 
@@ -19,15 +21,19 @@ function AppProvider({ children }) {
     setplanets(results);
   };
 
+  const dinamicColumnValue = () => {
+    setNewColumn(newColumn.filter((opcao) => opcao !== column));
+  };
+
   const filtersOp = () => {
     switch (comparison) {
     case 'maior que':
       setplanets(planets.filter((planet) => Number(planet[column])
-      > Number(filterValue)));
+      > filterValue));
       break;
     case 'menor que':
       setplanets(planets.filter((planet) => Number(planet[column])
-      < Number(filterValue)));
+      < filterValue));
       break;
     case 'igual a':
       setplanets(planets.filter((planet) => Number(planet[column])
@@ -37,7 +43,12 @@ function AppProvider({ children }) {
       console.log(comparison);
       break;
     }
+    dinamicColumnValue();
   };
+
+  useEffect(() => {
+    setColumn(newColumn[0]);
+  }, [newColumn]);
 
   const filteredByName = planets.filter((planet) => planet.name.toLowerCase()
     .includes(search.toLowerCase()));
@@ -56,6 +67,7 @@ function AppProvider({ children }) {
     filterValue,
     setFilterValue,
     filtersOp,
+    newColumn,
   };
 
   return (
