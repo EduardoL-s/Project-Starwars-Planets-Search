@@ -10,6 +10,9 @@ function AppProvider({ children }) {
   const [column, setColumn] = useState(newColumn[0]);
   const [comparison, setComparison] = useState('maior que');
   const [filterValue, setFilterValue] = useState(0);
+  const [currentFilters, setCurrentFilters] = useState([]);
+  const [removed, setRemoved] = useState('');
+  const [planetBackup, setplanetsBackup] = useState([]);
 
   const planetsApi = async () => {
     const api = await fetch('https://swapi.dev/api/planets');
@@ -19,6 +22,12 @@ function AppProvider({ children }) {
       delete result.residents;
     });
     setplanets(results);
+    setplanetsBackup(results);
+  };
+
+  const filtersInPage = () => {
+    const filterEx = `${column} ${comparison} ${filterValue}`;
+    setCurrentFilters([...currentFilters, filterEx]);
   };
 
   const dinamicColumnValue = () => {
@@ -28,21 +37,19 @@ function AppProvider({ children }) {
   const filtersOp = () => {
     switch (comparison) {
     case 'maior que':
-      setplanets(planets.filter((planet) => Number(planet[column])
-      > filterValue));
+      setplanets(planets.filter((planet) => +planet[column] > +filterValue));
       break;
     case 'menor que':
-      setplanets(planets.filter((planet) => Number(planet[column])
-      < filterValue));
+      setplanets(planets.filter((planet) => +planet[column] < filterValue));
       break;
     case 'igual a':
-      setplanets(planets.filter((planet) => Number(planet[column])
-      === Number(filterValue)));
+      setplanets(planets.filter((planet) => +planet[column] === +filterValue));
       break;
     default:
       console.log(comparison);
       break;
     }
+    filtersInPage();
     dinamicColumnValue();
   };
 
@@ -52,6 +59,31 @@ function AppProvider({ children }) {
 
   const filteredByName = planets.filter((planet) => planet.name.toLowerCase()
     .includes(search.toLowerCase()));
+
+  const removeThisFilter = (event) => {
+    const restoredColumn = event.target.name.split(' ');
+    setNewColumn([...newColumn, restoredColumn[0]]);
+    setCurrentFilters(currentFilters.filter((filtro) => filtro !== event.target.name));
+    setRemoved(restoredColumn);
+  };
+
+  useEffect(() => {
+    currentFilters.forEach((filtro) => {
+      const saw = filtro.split(' ');
+      if (saw.includes('maior')) {
+        setplanets(planetBackup.filter((planet) => +planet[saw[0]] > +saw[3]));
+      }
+      if (saw.includes('menor')) {
+        setplanets(planetBackup.filter((planet) => +planet[saw[0]] < +saw[3]));
+      }
+      if (saw.includes('igual')) {
+        setplanets(planetBackup.filter((planet) => +planet[saw[0]] === +saw[3]));
+      }
+    });
+    if (currentFilters.length === 0) {
+      planetsApi();
+    }
+  }, [removed]);
 
   const values = {
     planets,
@@ -68,6 +100,10 @@ function AppProvider({ children }) {
     setFilterValue,
     filtersOp,
     newColumn,
+    currentFilters,
+    setCurrentFilters,
+    setNewColumn,
+    removeThisFilter,
   };
 
   return (

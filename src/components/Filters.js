@@ -2,8 +2,10 @@ import { useContext } from 'react';
 import AppContext from '../context/AppContext';
 
 function Filters() {
-  const { search, setSearch, column, setColumn, comparison, setComparison,
-    filterValue, setFilterValue, filtersOp, newColumn } = useContext(AppContext);
+  const { search, setSearch, column, setColumn, comparison, setComparison, filterValue,
+    setFilterValue, filtersOp, newColumn, currentFilters,
+    setCurrentFilters, setNewColumn, planetsApi,
+    removeThisFilter } = useContext(AppContext);
 
   return (
     <form>
@@ -62,6 +64,34 @@ function Filters() {
       >
         Filtrar
       </button>
+
+      <button
+        data-testid="button-remove-filters"
+        type="button"
+        name="remove-all-filters"
+        onClick={ () => {
+          setCurrentFilters([]);
+          setNewColumn(['population', 'orbital_period',
+            'diameter', 'rotation_period', 'surface_water']);
+          planetsApi();
+        } }
+      >
+        Remover todas filtragens
+      </button>
+
+      { currentFilters.map((filtro) => (
+        <div key={ filtro } data-testid="filter">
+          <p>{ filtro }</p>
+          <button
+            type="button"
+            name={ filtro }
+            value={ filtro }
+            onClick={ removeThisFilter }
+          >
+            X
+          </button>
+        </div>
+      )) }
     </form>
   );
 }
