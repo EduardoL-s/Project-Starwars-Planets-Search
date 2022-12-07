@@ -1,9 +1,75 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import App from '../App';
+import AppProvider from '../context/AppProvider';
+import mockApi from './helpers/mockApi';
+import userEvent from '@testing-library/user-event';
 
-test('I am your test', () => {
-  render(<App />);
-  const linkElement = screen.getByText(/Hello, App!/i);
-  expect(linkElement).toBeInTheDocument();
+describe('Testa a aplicação no geral', () => {
+  it('Verifica se a Aplicação funciona como deveria', async () => {
+    global.fetch = jest.fn(async () => ({
+      json: async () => mockApi,
+    }));
+
+    render(
+    <AppProvider>
+      <App />
+    </AppProvider>
+    );
+
+  
+  const busca = screen.getByTestId('name-filter');
+  const column = screen.getByTestId('column-filter');
+  const comparison = screen.getByTestId('comparison-filter');
+  const value = screen.getByTestId('value-filter');
+  const buttonFilter = screen.getByTestId('button-filter');
+  const buttonRemoveAllFilters = screen.getByTestId('button-remove-filters');
+  
+    expect(busca && column && comparison && value && buttonFilter && buttonRemoveAllFilters).toBeInTheDocument();
+
+  const nameTable = screen.getByText('Name');
+  const rotationPeriodTable = screen.getByText('Rotation Period');
+  const orbitalPeriodTable = screen.getByText('Orbital Period');
+  const diameterTable = screen.getByText('Diameter');
+  const climateTable = screen.getByText('Climate');
+  const gravityTable = screen.getByText('Gravity');
+  const terrainTable = screen.getByText('Terrain');
+  const surfaceWaterTable = screen.getByText('Surface Water');
+  const populationTable = screen.getByText('Population');
+  const filmsTable = screen.getByText('Films');
+  const createdTable = screen.getByText('Created');
+  const editedTable = screen.getByText('Edited');
+  const urlTable = screen.getByText('URL');
+
+  expect(nameTable && rotationPeriodTable && orbitalPeriodTable && diameterTable
+    && climateTable && gravityTable && terrainTable && surfaceWaterTable 
+    && populationTable && filmsTable && createdTable && editedTable 
+    && urlTable).toBeInTheDocument();
+
+
+  const tatooine = await screen.findByText('Tatooine');
+  const bespin = await screen.findByText('Bespin');
+  const coruscant = await screen.findByText('Coruscant');
+  expect(tatooine && bespin && coruscant).toBeInTheDocument();
+
+  userEvent.type(nameTable, 'oo');
+
+  const naboo = await screen.findByText('Naboo');
+
+  expect(tatooine).toBeInTheDocument();
+  expect(naboo).toBeInTheDocument();
+
+  userEvent.type(nameTable, '');
+  expect(tatooine && bespin && coruscant).toBeInTheDocument();
+
+  const hoth = screen.getByText('Hoth');
+  expect(hoth).toBeInTheDocument();
+
+  userEvent.click(buttonFilter);
+
+  expect(hoth).not.toBeInTheDocument();
+
+  const filterSelected = screen.getByText('population maior que 0');
+  expect(filterSelected).toBeInTheDocument();
+  })
 });
