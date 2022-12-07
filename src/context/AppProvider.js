@@ -46,8 +46,6 @@ function AppProvider({ children }) {
       setplanets(planets.filter((planet) => +planet[column] === +filterValue));
       break;
     default:
-      console.log(comparison);
-      break;
     }
     filtersInPage();
     dinamicColumnValue();

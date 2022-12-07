@@ -105,6 +105,58 @@ describe('Testa a aplicação no geral', () => {
   });
 
   expect(screen.queryAllByTestId('filter')).toHaveLength(0);
-
   })
+
+  it('Verifica se o botão para remover filtro funciona como deveria', async () => {
+    global.fetch = jest.fn(async () => ({
+      json: async () => mockApi,
+    }));
+
+    render(
+    <AppProvider>
+      <App />
+    </AppProvider>
+    );
+
+    const column = screen.getByTestId('column-filter');
+    const comparison = screen.getByTestId('comparison-filter');
+    const value = screen.getByTestId('value-filter');
+    const buttonFilter = screen.getByTestId('button-filter');
+    expect(column && comparison && value && buttonFilter).toBeInTheDocument();
+
+    const yavin = await screen.findByText('Yavin IV');
+    expect(yavin).toBeInTheDocument();
+
+    userEvent.clear(value);
+    userEvent.type(value, '1000');
+    userEvent.click(buttonFilter);
+
+    expect(yavin).not.toBeInTheDocument();
+
+    const filterOne = screen.getByText('population maior que 1000');
+    expect(filterOne).toBeInTheDocument();
+
+    const bespin = await screen.findByText('Bespin');
+    expect(bespin).toBeInTheDocument();
+
+    userEvent.selectOptions(column, 'rotation_period');
+    userEvent.selectOptions(comparison, 'igual a');
+    userEvent.clear(value);
+    userEvent.type(value, '24');
+    userEvent.click(buttonFilter);
+
+    expect(bespin).not.toBeInTheDocument();
+    expect(filterOne).toBeInTheDocument();
+    const filterTwo = screen.getByText('rotation_period igual a 24');
+    expect(filterTwo).toBeInTheDocument();
+
+    const deleteThisFilter = screen.getAllByRole('button', {name: 'X'})
+    expect(deleteThisFilter.length).toBe(2);
+
+    userEvent.click(deleteThisFilter[1]);
+
+    const bespin2 = await screen.findByText('Bespin');
+    expect(bespin2).toBeInTheDocument();
+
+  });
 });
