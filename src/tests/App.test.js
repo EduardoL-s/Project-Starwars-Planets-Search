@@ -65,11 +65,46 @@ describe('Testa a aplicação no geral', () => {
   const hoth = screen.getByText('Hoth');
   expect(hoth).toBeInTheDocument();
 
+  userEvent.type(value, '1000');
   userEvent.click(buttonFilter);
 
   expect(hoth).not.toBeInTheDocument();
 
-  const filterSelected = screen.getByText('population maior que 0');
-  expect(filterSelected).toBeInTheDocument();
+  const filterSelected = screen.getAllByTestId('filter');
+  expect(filterSelected.length).toBe(1);
+  expect(tatooine).toBeInTheDocument();
+
+  userEvent.selectOptions(column, 'rotation_period');
+  userEvent.selectOptions(comparison, 'igual a');
+  userEvent.clear(value);
+  userEvent.type(value, '24');
+  userEvent.click(buttonFilter);
+
+  const filterSelected2 = screen.getAllByTestId('filter');
+  expect(filterSelected2.length).toBe(2);
+  expect(tatooine).not.toBeInTheDocument();
+
+  const alderaan = screen.getByText('Alderaan');
+  expect(alderaan).toBeInTheDocument();
+
+  userEvent.selectOptions(column, 'diameter');
+  userEvent.selectOptions(comparison, 'menor que');
+  userEvent.clear(value);
+  userEvent.type(value, '12500');
+  userEvent.click(buttonFilter);
+
+  expect(alderaan).not.toBeInTheDocument();
+  const filterSelected3 = screen.getAllByTestId('filter');
+  expect(filterSelected3.length).toBe(3);
+
+  userEvent.click(buttonRemoveAllFilters);
+
+  await waitFor(() => {
+    const yavin = screen.getByText('Yavin IV');
+    expect(yavin).toBeInTheDocument();
+  });
+
+  expect(screen.queryAllByTestId('filter')).toHaveLength(0);
+
   })
 });
